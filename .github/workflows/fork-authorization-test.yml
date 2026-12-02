@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 TII (SSRC) and the Ghaf contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Fork authorization test
+
+on:
+  pull_request_target:
+    branches:
+      - test/fork-pr-authorization
+
+permissions: {}
+
+jobs:
+  authorize:
+    if: github.repository == 'henrirosten/ghaf-infra'
+    uses: ./.github/workflows/authorize.yml
+    with:
+      github-org: tiiuae
+    secrets:
+      read-org-members: ${{ secrets.READ_ORG_MEMBERS }}
+
+  verify-result:
+    needs: authorize
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the authorization result
+        shell: bash
+        run: test "$AUTHORIZATION_RESULT" = authorized
+        env:
+          AUTHORIZATION_RESULT: ${{ needs.authorize.outputs.result }}
